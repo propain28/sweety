@@ -19,7 +19,7 @@ jobs:
       - name: Node.js beállítása
         uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 24
 
       - name: Java (JDK 21) beállítása
         uses: actions/setup-java@v5
