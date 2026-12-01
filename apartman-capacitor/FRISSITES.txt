@@ -1,0 +1,48 @@
+FRISSÍTÉS - mit kell tenni a GitHub tárolóban
+=============================================
+
+1. Töltsd fel (írd felül) ezeket a fájlokat az apartman-capacitor mappában:
+     package.json                 (új bővítmények: vágólap, app megnyitás, ikon-készítő)
+     www/index.html               (az új app)
+     widget/install_widget.py     (a widget mellé a NAV app láthatósága is bekerül)
+     assets/icon-only.png, assets/icon-foreground.png, assets/icon-background.png
+                                  (a Sweety logó, ebből készül az app ikonja)
+
+2. A fordító fájlban (.github/workflows/...) a lépések sorrendje ez legyen:
+
+     ... npm install ...
+     ... npx cap add android ...                (ez már megvan)
+
+      - name: Ikon készítése
+        run: npx capacitor-assets generate --android
+
+     ... Capacitor szinkronizálás (npx cap sync android) ...
+
+      - name: Widget beillesztése
+        run: python3 widget/install_widget.py
+
+     ... APK fordítása ...
+
+   Ha a "Widget beillesztése" lépés már benne van, azt ne duplázd meg,
+   csak az "Ikon készítése" lépést add hozzá közvetlenül az "npx cap add
+   android" lépés után (a Capacitor szinkronizálás elé).
+
+3. Várd meg a fordítást, töltsd le az új APK-t, és telepítsd a régi fölé.
+   Az adataid megmaradnak (ugyanaz az aláírás). Ha mégsem engedi a
+   telepítést, előbb mentsd az adatokat az appban, töröld a régit,
+   telepítsd az újat, és állítsd vissza a mentést.
+
+4. Nyisd meg az appot egyszer, hogy a widget megkapja az adatokat.
+
+Mi változott az appban
+  - Nap: nincsenek magyarázó szövegek. Az 1-es apartmannál "Rendezvény" jelzés.
+  - Hét: csak a táblázat; a rendezvényes foglalás kiemelve, "Rendezvény" felirattal.
+  - Hónap: apartmanonként egy kocka (1-4), piros ha foglalt vagy aznap érkezik, zöld ha szabad.
+  - Foglalás: "Kifizetve" négyzet az összeg helyett; "Rendezvény" négyzet csak az 1-es apartmannál;
+    "Számlázás" gomb: vágólapra másolja a cég adószámát (magánszemélynél a nevet),
+    és megnyitja a NAV Online Számlázó appot.
+  - Beállítások (fogaskerék a fejlécben): apartmanok átnevezése, mentés/visszaállítás, témák
+    (Réz és krém, Tengerkék, Levendula, Szilva és rózsa).
+  - A korábban kifizetettnek jelölt foglalások bepipálva jelennek meg.
+
+A Netlify (PWA) változathoz: töltsd fel újra az apartman-netlify.zip tartalmát.

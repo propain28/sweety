@@ -263,11 +263,26 @@ write(os.path.join(MAIN, "res", "values", "aw_strings.xml"), STRINGS)
 
 manifest_path = os.path.join(MAIN, "AndroidManifest.xml")
 manifest = open(manifest_path, encoding="utf-8").read()
+changed = False
 if "ApartmanWidget" in manifest:
     print("manifest: a widget már be van jegyezve")
 else:
     if "</application>" not in manifest:
         sys.exit("HIBA: az AndroidManifest.xml-ben nincs </application>")
     manifest = manifest.replace("</application>", RECEIVER.replace("PKG", pkg) + "    </application>", 1)
+    changed = True
+
+# A Számlázás gomb megnyithassa a NAV Online Számlázó appot (Android 11+ csak így látja a másik appot).
+QUERIES = '    <queries>\n        <package android:name="hu.gov.nav.szamlazo" />\n    </queries>\n'
+if "hu.gov.nav.szamlazo" in manifest:
+    print("manifest: a NAV app láthatósága már be van jegyezve")
+else:
+    m = re.search(r"^[ \t]*<application", manifest, re.M)
+    if not m:
+        sys.exit("HIBA: az AndroidManifest.xml-ben nincs <application")
+    manifest = manifest[:m.start()] + QUERIES + manifest[m.start():]
+    changed = True
+
+if changed:
     write(manifest_path, manifest)
 print("A widget beillesztve, csomag:", pkg)

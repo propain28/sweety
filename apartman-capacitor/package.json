@@ -5,10 +5,15 @@
   "description": "Apartman foglalások kezelése",
   "dependencies": {
     "@capacitor/android": "latest",
+    "@capacitor/app-launcher": "latest",
     "@capacitor/cli": "latest",
+    "@capacitor/clipboard": "latest",
     "@capacitor/core": "latest",
     "@capacitor/filesystem": "latest",
     "@capacitor/preferences": "latest",
     "@capacitor/share": "latest"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "latest"
   }
 }
