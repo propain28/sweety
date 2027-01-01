@@ -44,13 +44,8 @@ jobs:
 
       - name: Aláírókulcs előkészítése
         env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-        run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "HIBA: a KEYSTORE_BASE64 titok nincs beállítva a GitHubon."
-            exit 1
-          fi
-          echo "$KEYSTORE_BASE64" | tr -d ' \r\n' | base64 -d > apartman.keystor
+            KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: echo "$KEYSTORE_BASE64" | base64 -d > apartman.keystore
       - name: Debug MainActivity
         run: cat android/app/src/main/java/hu/apartman/foglalasok/MainActivity.java
   
