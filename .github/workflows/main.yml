@@ -50,10 +50,12 @@ jobs:
             echo "HIBA: a KEYSTORE_BASE64 titok nincs beállítva a GitHubon."
             exit 1
           fi
-          echo "$KEYSTORE_BASE64" | tr -d ' \r\n' | base64 -d > apartman.keystore
-
+          echo "$KEYSTORE_BASE64" | tr -d ' \r\n' | base64 -d > apartman.keystor
+      - name: Debug MainActivity
+       run: cat android/app/src/main/java/hu/apartman/foglalasok/MainActivity.java
+  
       - name: Widget, Drive és aláírás beillesztése
-        run: 
+        run: python3 widget/install_widget.py
 
       - name: APK fordítása
         run: |
