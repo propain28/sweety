@@ -52,7 +52,7 @@ jobs:
           fi
           echo "$KEYSTORE_BASE64" | tr -d ' \r\n' | base64 -d > apartman.keystor
       - name: Debug MainActivity
-       run: cat android/app/src/main/java/hu/apartman/foglalasok/MainActivity.java
+        run: cat android/app/src/main/java/hu/apartman/foglalasok/MainActivity.java
   
       - name: Widget, Drive és aláírás beillesztése
         run: python3 widget/install_widget.py
