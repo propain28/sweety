@@ -399,18 +399,15 @@ write(os.path.join(java_dir, "DriveAuthPlugin.java"), DRIVE.replace("PKG", pkg))
 
 activity = open(main_java, encoding="utf-8").read()
 if "DriveAuthPlugin" not in activity:
-    registered = (
-        "public class MainActivity extends BridgeActivity {\n"
-        "    @Override\n"
-        "    public void onCreate(android.os.Bundle savedInstanceState) {\n"
-        "        registerPlugin(DriveAuthPlugin.class);\n"
-        "        super.onCreate(savedInstanceState);\n"
-        "    }\n"
-        "}"
+    # a super.onCreate elé szúrjuk be a regisztrációt
+    activity, n = re.subn(
+        r"(\n\s*)super\.onCreate\(savedInstanceState\);",
+        lambda m: m.group(1) + "registerPlugin(DriveAuthPlugin.class);" + m.group(1) + "super.onCreate(savedInstanceState);",
+        activity,
+        count=1,
     )
-    activity, n = re.subn(r"public class MainActivity extends BridgeActivity\s*\{\s*\}", lambda m: registered, activity)
     if n != 1:
-        sys.exit("HIBA: a MainActivity.java nem a várt alakú, a Drive bővítményt nem tudtam bejegyezni")
+        sys.exit("HIBA: a MainActivity.java-ban nincs super.onCreate(savedInstanceState) hívás")
     write(main_java, activity)
 
 # ------------------------------------------- aláírás és Google könyvtár
