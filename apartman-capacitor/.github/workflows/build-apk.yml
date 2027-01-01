@@ -8,21 +8,24 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apartman-capacitor
 
     steps:
       - name: Kód letöltése
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Node.js beállítása
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 24
 
-      - name: Java (JDK 17) beállítása
-        uses: actions/setup-java@v4
+      - name: Java (JDK 21) beállítása
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
       - name: Függőségek telepítése
         run: npm install
@@ -33,8 +36,24 @@ jobs:
             npx cap add android
           fi
 
+      - name: Ikon készítése
+        run: npx capacitor-assets generate --android
+
       - name: Capacitor szinkronizálás
         run: npx cap sync android
+
+      - name: Aláírókulcs előkészítése
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "HIBA: a KEYSTORE_BASE64 titok nincs beállítva a GitHubon."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | tr -d ' \r\n' | base64 -d > apartman.keystore
+
+      - name: Widget, Drive és aláírás beillesztése
+        run: python3 widget/install_widget.py
 
       - name: APK fordítása
         run: |
@@ -43,7 +62,7 @@ jobs:
           ./gradlew assembleDebug
 
       - name: APK feltöltése letöltéshez
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: app-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: apartman-capacitor/android/app/build/outputs/apk/debug/app-debug.apk
