@@ -42,7 +42,17 @@ jobs:
       - name: Capacitor szinkronizálás
         run: npx cap sync android
 
-      - name: Widget beillesztése
+      - name: Aláírókulcs előkészítése
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "HIBA: a KEYSTORE_BASE64 titok nincs beállítva a GitHubon."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | tr -d ' \r\n' | base64 -d > apartman.keystore
+
+      - name: Widget, Drive és aláírás beillesztése
         run: python3 widget/install_widget.py
 
       - name: APK fordítása
